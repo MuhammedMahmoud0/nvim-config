@@ -96,6 +96,14 @@ return {
 		},
 		keys = {
 			{
+				"<leader>re",
+				function()
+					require("kulala").set_selected_env()
+				end,
+				ft = { "http", "rest" },
+				desc = "Select HTTP environment",
+			},
+			{
 				"<leader>rs",
 				function()
 					require("kulala").run()

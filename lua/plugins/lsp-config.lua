@@ -16,6 +16,8 @@ return {
 				"html",
 				"cssls",
 				"jsonls",
+				"pyright",
+				"ruff",
 			},
 			--             ensure_installed = {
 			--                 "lua_ls", "pyright", "ruff", "html", "cssls", "ts_ls",
@@ -67,6 +69,16 @@ return {
 					json = {
 						schemas = require("schemastore").json.schemas(),
 						validate = { enable = true },
+					},
+				},
+			})
+
+			vim.lsp.config("pyright", {
+				settings = {
+					python = {
+						analysis = {
+							typeCheckingMode = "off",
+						},
 					},
 				},
 			})

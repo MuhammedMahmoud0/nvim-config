@@ -20,8 +20,9 @@ return {
 				"css",
 				"http",
 				"go",
+				"python",
 				"printf", -- format verbs inside Printf/Sprintf strings
-				"regex",  -- regex highlighting inside JS/TS strings (optional)
+				"regex", -- regex highlighting inside JS/TS strings (optional)
 			})
 			vim.api.nvim_create_autocmd("FileType", {
 				callback = function(args)

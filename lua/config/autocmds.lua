@@ -29,6 +29,7 @@ vim.api.nvim_set_hl(0, "@lsp.type.string", {})
 vim.api.nvim_set_hl(0, "@lsp.type.string.go", {})
 vim.api.nvim_set_hl(0, "@string.escape", { link = "Special" })
 vim.api.nvim_set_hl(0, "@character.printf", { link = "Special" })
+vim.api.nvim_set_hl(0, "@string.prefix.python", { link = "Special" })
 end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
