@@ -168,8 +168,8 @@ Press `?` inside Neo-tree to see its built-in mappings (create, rename, delete, 
 | `K` | `n` | Hover information (Neovim default LSP hover) |
 | `<leader>ca` | `n`, `v` | Code actions |
 | `<leader>gr` | `n` | References |
-| `<leader>rn` | `n` | Rename symbol |
-| `<leader>dd` | `n` | Show diagnostic float |
+| `<leader>cr` | `n` | Rename symbol |
+| `<leader>cd` | `n` | Show diagnostic float |
 | `<leader>gf` | `n`, `v` | Format buffer (`conform.nvim`; also formats on save) |
 
 ### Completion (nvim-cmp / LuaSnip)

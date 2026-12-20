@@ -125,8 +125,8 @@ return {
 					map("n", "gd", vim.lsp.buf.definition, "Go to definition")
 					map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code actions")
 					map("n", "<leader>gr", vim.lsp.buf.references, "References")
-					map("n", "<leader>rn", vim.lsp.buf.rename, "Rename")
-					map("n", "<leader>dd", vim.diagnostic.open_float, "Show diagnostic")
+					map("n", "<leader>cr", vim.lsp.buf.rename, "Rename")
+					map("n", "<leader>cd", vim.diagnostic.open_float, "Show diagnostic")
 				end,
 			})
 
