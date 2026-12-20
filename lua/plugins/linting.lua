@@ -14,7 +14,8 @@ return {
 				-- cpp = { "cppcheck" },
 				-- c = { "cppcheck" },
 				go = { "golangcilint" },
-				python = { "ruff" },
+-- 				python = { "ruff" }, -- the ruff lsp is already doing linting
+				htmldjango = { "djlint" },
 			}
 
 			vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {

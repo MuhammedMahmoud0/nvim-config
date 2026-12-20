@@ -18,6 +18,7 @@ return {
 				"jsonls",
 				"pyright",
 				"ruff",
+				"djlsp",
 			},
 			--             ensure_installed = {
 			--                 "lua_ls", "pyright", "ruff", "html", "cssls", "ts_ls",
@@ -81,6 +82,10 @@ return {
 						},
 					},
 				},
+			})
+
+			vim.lsp.config("djlsp", {
+				filetypes = { "htmldjango" },
 			})
 
 			vim.diagnostic.config({

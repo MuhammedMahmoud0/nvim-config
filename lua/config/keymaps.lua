@@ -43,3 +43,18 @@ vim.keymap.set("n", "<C-h>", "<C-w>W", { desc = "Previous window (wraps around)"
 -- Up/down stay directional
 vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Go to lower window" })
 vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Go to upper window" })
+
+-- Moving Lines
+-----------------------------------------------------
+-- Normal mode
+vim.keymap.set("n", "<A-S-j>", ":m .+1<CR>==", { desc = "Move line down" })
+vim.keymap.set("n", "<A-S-k>", ":m .-2<CR>==", { desc = "Move line up" })
+
+-- Visual mode
+vim.keymap.set("v", "<A-S-j>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+vim.keymap.set("v", "<A-S-k>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+
+-- Duplicate Line
+-----------------------------------------------------
+vim.keymap.set("n", "<C-d>", "<Cmd>t.<CR>", { desc = "Duplicate line" })
+vim.keymap.set("v", "<C-d>", ":t'><CR>gv", { desc = "Duplicate selection" })

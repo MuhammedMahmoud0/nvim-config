@@ -23,6 +23,10 @@ return {
 				"python",
 				"printf", -- format verbs inside Printf/Sprintf strings
 				"regex", -- regex highlighting inside JS/TS strings (optional)
+				"sql",
+				"yaml",
+				"toml",
+				"htmldjango",
 			})
 			vim.api.nvim_create_autocmd("FileType", {
 				callback = function(args)
