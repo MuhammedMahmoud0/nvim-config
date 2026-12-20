@@ -7,8 +7,8 @@ Personal Neovim configuration built around **lazy.nvim** and the native LSP clie
 - **Plugin manager:** [lazy.nvim](https://github.com/folke/lazy.nvim) with lazy-loading and committed `lazy-lock.json`
 - **LSP:** Native `vim.lsp.config` + `mason.nvim` + `mason-lspconfig` + `SchemaStore.nvim` (servers auto-installed and configured)
 - **Completion:** `nvim-cmp` + `LuaSnip` + `friendly-snippets`
-- **Formatting:** `conform.nvim` (format on save via `stylua`, `prettier`, `goimports`, `gofmt`)
-- **Linting:** `nvim-lint` (`eslint_d`, `golangci-lint`, `tidy`)
+- **Formatting:** `conform.nvim` (format on save via `stylua`, `prettier`, `goimports`, `gofmt`, `black`, `isort`, `djlint`)
+- **Linting:** `nvim-lint` (`eslint_d`, `golangci-lint`, `tidy`, `djlint`, `ruff` via LSP)
 - **Fuzzy finder:** Telescope (with `telescope-fzf-native`)
 - **Syntax:** `nvim-treesitter` (`main` branch)
 - **File explorer:** Neo-tree (with file watcher and clipboard yank mappings)
@@ -32,7 +32,8 @@ Personal Neovim configuration built around **lazy.nvim** and the native LSP clie
 ├── lazy-lock.json
 └── lua
     ├── config
-    │   ├── autocmds.lua     # autocommands (kulala folding, etc.)
+    │   ├── autocmds.lua     # autocommands (kulala folding, highlights, etc.)
+    │   ├── filetypes.lua    # custom filetype detection (htmldjango)
     │   ├── keymaps.lua      # general keymaps & window navigation
     │   ├── lazy.lua         # lazy.nvim bootstrap & setup
     │   └── options.lua      # editor options
@@ -57,6 +58,8 @@ Personal Neovim configuration built around **lazy.nvim** and the native LSP clie
         ├── treesitter.lua
         └── which-key.lua
 ```
+
+Tree-sitter queries are extended in `after/queries/python/highlights.scm`.
 
 ## Requirements
 
@@ -93,99 +96,162 @@ Then run `:Mason` to verify installed language servers and formatters, or `:chec
 
 ## Key Mappings
 
-Leader key: `<Space>`
+- **Leader key:** `<Space>`
+- **Local leader:** `\`
+- **Modes:** `n` = normal, `i` = insert, `v` = visual/select, `t` = terminal, `s` = snippet
 
-### General & Windows
+### Saving & Clipboard
 
-| Key | Action |
-|---|---|
-| `<C-s>` | Save all buffers (`:wall`) |
-| `<leader>y` / `<leader>Y` | Yank to system clipboard |
-| `<leader>d` / `<leader>D` | Delete to system clipboard |
-| `<leader>p` / `<leader>P` | Paste from system clipboard |
-| `<C-h>` / `<C-l>` | Previous / next window cycle (or tmux pane when inside tmux) |
-| `<C-j>` / `<C-k>` | Go to lower / upper window (or tmux pane when inside tmux) |
+| Key | Mode | Action |
+|---|---|---|
+| `<C-s>` | `n`, `i` | Save all buffers (`:wall`) |
+| `<leader>y` | `n`, `v` | Yank selection to system clipboard |
+| `<leader>Y` | `n`, `v` | Yank line to system clipboard |
+| `<leader>d` | `n`, `v` | Delete selection to system clipboard |
+| `<leader>D` | `n`, `v` | Delete to end of line into system clipboard |
+| `<leader>p` | `n` | Paste after cursor from system clipboard |
+| `<leader>P` | `n` | Paste before cursor from system clipboard |
+
+### Editing (Line Movement & Duplication)
+
+| Key | Mode | Action |
+|---|---|---|
+| `<A-S-j>` | `n` | Move line down |
+| `<A-S-k>` | `n` | Move line up |
+| `<A-S-j>` | `v` | Move selection down |
+| `<A-S-k>` | `v` | Move selection up |
+| `<C-d>` | `n` | Duplicate line |
+| `<C-d>` | `v` | Duplicate selection |
+
+### Windows & Tmux Navigation
+
+Outside tmux (`TMUX` unset):
+
+| Key | Mode | Action |
+|---|---|---|
+| `<C-h>` | `n` | Previous window (wraps around) |
+| `<C-l>` | `n` | Next window (wraps around) |
+| `<C-j>` | `n` | Lower window |
+| `<C-k>` | `n` | Upper window |
+
+Inside tmux, `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` are mapped by `vim-tmux-navigator` to move seamlessly between Neovim splits and tmux panes (left / down / up / right).
 
 ### File Explorer (Neo-tree)
 
-| Key | Action |
-|---|---|
-| `<leader>e` | Toggle Neo-tree |
-| `<leader>o` | Focus Neo-tree |
-| `Y` (inside Neo-tree) | Copy file/directory path to clipboard |
-| `Z` (inside Neo-tree) | Expand all nodes |
+| Key | Mode | Action |
+|---|---|---|
+| `<leader>e` | `n` | Toggle Neo-tree |
+| `<leader>o` | `n` | Focus Neo-tree |
+| `Y` | inside Neo-tree | Copy file/directory path to clipboard |
+| `Z` | inside Neo-tree | Expand all nodes |
+
+Press `?` inside Neo-tree to see its built-in mappings (create, rename, delete, etc.).
 
 ### Fuzzy Finder (Telescope)
 
-| Key | Action |
-|---|---|
-| `<leader>ff` | Find files |
-| `<leader>fg` | Live grep |
-| `<leader>fb` | Buffers |
-| `<leader>fh` | Help tags |
-| `<leader>fd` | Workspace diagnostics |
-| `<leader>ft` | Find TODO comments |
+| Key | Mode | Action |
+|---|---|---|
+| `<leader>ff` | `n` | Find files |
+| `<leader>fg` | `n` | Live grep |
+| `<leader>fb` | `n` | Buffers |
+| `<leader>fh` | `n` | Help tags |
+| `<leader>fd` | `n` | Workspace diagnostics |
+| `<leader>ft` | `n` | Find TODO comments (`todo-comments.nvim`) |
 
 ### LSP & Code
 
-| Key | Action |
-|---|---|
-| `gd` | Go to definition |
-| `K` | Hover information |
-| `<leader>ca` | Code actions |
-| `<leader>gr` | References |
-| `<leader>rn` | Rename symbol |
-| `<leader>dd` | Show diagnostic float |
-| `<leader>gf` | Format buffer (`conform.nvim`) |
+*(Buffer-local mappings attached when an LSP server attaches)*
+
+| Key | Mode | Action |
+|---|---|---|
+| `gd` | `n` | Go to definition |
+| `K` | `n` | Hover information (Neovim default LSP hover) |
+| `<leader>ca` | `n`, `v` | Code actions |
+| `<leader>gr` | `n` | References |
+| `<leader>rn` | `n` | Rename symbol |
+| `<leader>dd` | `n` | Show diagnostic float |
+| `<leader>gf` | `n`, `v` | Format buffer (`conform.nvim`; also formats on save) |
+
+### Completion (nvim-cmp / LuaSnip)
+
+| Key | Mode | Action |
+|---|---|---|
+| `<C-Space>` | `i` | Trigger completion |
+| `<Tab>` | `i`, `s` | Next completion item / expand or jump forward in snippet |
+| `<S-Tab>` | `i`, `s` | Previous completion item / jump backward in snippet |
+| `<CR>` | `i` | Confirm selected completion item |
+| `<C-e>` | `i` | Abort completion |
+| `<C-b>` | `i` | Scroll documentation up |
+| `<C-f>` | `i` | Scroll documentation down |
 
 ### Terminal (toggleterm)
 
-*(Available outside tmux)*
+*(Plugin is loaded only outside tmux; use tmux panes inside tmux)*
 
-| Key | Action |
-|---|---|
-| `<C-\>` / `<leader>tt` | Toggle terminal |
-| `<A-n>` / `<leader>tn` | Create new terminal tab |
-| `<C-PageDown>` / `<leader>tl` | Next terminal tab |
-| `<C-PageUp>` / `<leader>th` | Previous terminal tab |
-| `<leader>tx` / `:TermClose` | Close current terminal |
+| Key | Mode | Action |
+|---|---|---|
+| `<C-\>` | `n`, `t` | Toggle terminal |
+| `<leader>tt` | `n` | Toggle terminal |
+| `<A-n>` | `n`, `t` | Create new terminal tab |
+| `<leader>tn` | `n` | Create new terminal tab |
+| `<C-PageDown>` | `n`, `t` | Next terminal tab |
+| `<leader>tl` | `n` | Next terminal tab |
+| `<C-PageUp>` | `n`, `t` | Previous terminal tab |
+| `<leader>th` | `n` | Previous terminal tab |
+| `<leader>tx` | `n` | Close current terminal |
+| `:TermClose` | command | Close current terminal |
+
+The terminal winbar tabs can also be clicked: left-click a tab to switch to it, left-click `+` to open a new one, middle-click a tab to close it.
 
 ### REST Client (kulala)
 
-*(Active in `http` and `rest` filetypes)*
+*(Plugin loads for `http` and `rest` filetypes; `<leader>re` works in both, the rest in `http`)*
 
-| Key | Action |
-|---|---|
-| `<leader>rs` | Send request under cursor |
-| `<leader>ra` | Send all requests |
-| `<leader>rr` | Replay last request |
-| `]r` / `[r` | Jump to next / previous request |
+| Key | Mode | Action |
+|---|---|---|
+| `<leader>re` | `n` | Select HTTP environment |
+| `<leader>rs` | `n` | Send request under cursor |
+| `<leader>ra` | `n` | Send all requests |
+| `<leader>rr` | `n` | Replay last request |
+| `]r` / `[r` | `n` | Jump to next / previous request |
 
 ### Git (gitsigns)
 
-| Key | Action |
-|---|---|
-| `]h` / `[h` | Next / previous hunk |
-| `<leader>hp` | Preview hunk |
-| `<leader>hs` | Stage hunk |
-| `<leader>hr` | Reset hunk |
-| `<leader>hb` | Blame line |
+| Key | Mode | Action |
+|---|---|---|
+| `]h` / `[h` | `n` | Next / previous hunk |
+| `<leader>hp` | `n` | Preview hunk |
+| `<leader>hs` | `n` | Stage hunk |
+| `<leader>hr` | `n` | Reset hunk |
+| `<leader>hb` | `n` | Blame line (full) |
 
 ### UI & Themes
 
-| Key | Action |
+| Key | Mode | Action |
+|---|---|---|
+| `<leader>ut` | `n` | Choose colorscheme (`themery.nvim`) |
+| `<leader>?` | `n` | Show buffer-local keymaps (`which-key`) |
+
+### Leader Groups (`which-key`)
+
+| Prefix | Group |
 |---|---|
-| `<leader>ut` | Choose colorscheme (`themery.nvim`) |
-| `<leader>?` | Show buffer-local keymaps (`which-key`) |
+| `<leader>c` | Code |
+| `<leader>f` | Find (Telescope) |
+| `<leader>g` | Git / LSP |
+| `<leader>h` | Git hunks |
+| `<leader>r` | REST |
+| `<leader>t` | Terminal |
+| `<leader>u` | UI |
 
 Press `<leader>` and wait to see all available key mappings dynamically categorized via `which-key`.
 
 ## Language Servers & Tools
 
 Installed through Mason:
-- **LSP:** `gopls`, `ts_ls`, `lua_ls`, `html`, `cssls`, `jsonls` (with SchemaStore), `emmet_language_server`
-- **Formatters:** `stylua`, `prettier`, `goimports`
-- **Linters:** `eslint_d`, `golangci-lint`, `tidy`
+- **LSP:** `gopls`, `ts_ls`, `lua_ls`, `html`, `cssls`, `jsonls` (with SchemaStore), `emmet_language_server`, `pyright`, `ruff`, `djlsp`
+- **Formatters:** `stylua`, `prettier`, `goimports`, `black`, `isort`, `djlint`
+- **Linters:** `eslint_d`, `golangci-lint`, `tidy`, `djlint`
 
 ## Notes
 
